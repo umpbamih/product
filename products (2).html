@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f5f2;
+      --surface: #ffffff;
+      --ink: #1a1a18;
+      --ink-muted: #7a7971;
+      --accent: #b5975a;
+      --border: #e5e2dc;
+      --radius: 4px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    /* ─── Header ─── */
+    header {
+      padding: 48px 60px 36px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    .tagline {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* ─── Controls bar ─── */
+    .controls {
+      padding: 20px 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item-count {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 24px;
+    }
+
+    .filter-btn {
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    /* ─── Grid ─── */
+    main {
+      padding: 48px 60px 80px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 40px 28px;
+    }
+
+    /* ─── Loading / Error state ─── */
+    .state-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 0;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* ─── Card ─── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(18px);
+      animation: fadeUp 0.5s forwards ease-out;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-image-wrap {
+      position: relative;
+      aspect-ratio: 3/3.6;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .card-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+      display: block;
+    }
+
+    .card:hover .card-image-wrap img {
+      transform: scale(1.04);
+    }
+
+    .badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    .badge-new    { background: var(--ink); color: #fff; }
+    .badge-sale   { background: var(--accent); color: #fff; }
+    .badge-sold   { background: #e5e2dc; color: var(--ink-muted); }
+
+    .wishlist-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      background: rgba(255,255,255,0.88);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .card:hover .wishlist-btn { opacity: 1; }
+
+    .wishlist-btn svg { width: 15px; height: 15px; }
+    .wishlist-btn.liked svg path { fill: #c0392b; stroke: #c0392b; }
+
+    .card-body {
+      padding: 18px 20px 22px;
+    }
+
+    .card-category {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .card-price-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .price {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .price-original {
+      font-size: 13px;
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 11px;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Jost', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .add-btn:hover { background: #333; }
+    .add-btn:disabled { background: var(--border); color: var(--ink-muted); cursor: not-allowed; }
+
+    /* ─── Footer ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 60px;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+      header, .controls, main, footer { padding-left: 24px; padding-right: 24px; }
+      .grid { gap: 28px 16px; }
+    }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="brand">Maison</span>
+  <span class="tagline">Curated Collection</span>
+</header>
+
+<div class="controls">
+  <span class="item-count" id="count">Loading…</span>
+  <div class="filter-row">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="New">New</button>
+    <button class="filter-btn" data-filter="Sale">Sale</button>
+  </div>
+</div>
+
+<main>
+  <div class="grid" id="grid">
+    <p class="state-msg">Loading products…</p>
+  </div>
+</main>
+
+<footer>© 2026 Maison — All rights reserved</footer>
+
+<script>
+  // ─── Google Sheets CSV URL ───────────────────────────────────────────────
+  // Derived from the published sheet URL provided by the user.
+  // The sheet must be published to the web (File → Share → Publish to web → CSV).
+  const SHEET_CSV_URL =
+    'https://docs.google.com/spreadsheets/d/e/2PACX-1vQM4fk3RhrWyldQNR_dZWyRH8HGH27D_3jhPqY4AhWwe18dV69VdyAozIjEYOdCs0P4x078yQDS54D0/pub?gid=0&single=true&output=csv';
+
+  // ─── CSV parser (handles quoted fields with commas / newlines) ───────────
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = '', inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+
+      if (inQuotes) {
+        if (ch === '"' && next === '"') { field += '"'; i++; }
+        else if (ch === '"')            { inQuotes = false; }
+        else                            { field += ch; }
+      } else {
+        if      (ch === '"')  { inQuotes = true; }
+        else if (ch === ',')  { row.push(field.trim()); field = ''; }
+        else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+          row.push(field.trim()); field = '';
+          if (row.some(Boolean)) rows.push(row);
+          row = [];
+          if (ch === '\r') i++;
+        } else { field += ch; }
+      }
+    }
+    if (field || row.length) { row.push(field.trim()); if (row.some(Boolean)) rows.push(row); }
+    return rows;
+  }
+
+  // ─── Map CSV rows → product objects ─────────────────────────────────────
+  // Expected header (case-insensitive): name, category, price, sale, badge, img
+  function csvToProducts(rows) {
+    if (rows.length < 2) return [];
+    const headers = rows[0].map(h => h.toLowerCase());
+
+    const idx = key => headers.indexOf(key);
+    const iName     = idx('name');
+    const iCategory = idx('category');
+    const iPrice    = idx('price');
+    const iSale     = idx('sale');
+    const iBadge    = idx('badge');
+    const iImg      = idx('img');
+
+    return rows.slice(1).map((row, i) => {
+      const sale  = parseFloat(row[iSale]);
+      const badge = (row[iBadge] || '').trim() || null;
+      return {
+        id:       i + 1,
+        name:     (row[iName]     || '').trim(),
+        category: (row[iCategory] || '').trim(),
+        price:    parseFloat(row[iPrice]) || 0,
+        sale:     isNaN(sale) ? null : sale,
+        badge:    badge,
+        img:      (row[iImg]      || '').trim(),
+      };
+    }).filter(p => p.name);   // skip blank rows
+  }
+
+  // ─── State ───────────────────────────────────────────────────────────────
+  let products = [];
+  let activeFilter = 'all';
+  const liked = new Set();
+
+  // ─── Render ──────────────────────────────────────────────────────────────
+  function renderCards(filter) {
+    activeFilter = filter;
+    const grid = document.getElementById('grid');
+    const visible = filter === 'all'
+      ? products
+      : products.filter(p => p.badge === filter);
+
+    document.getElementById('count').textContent =
+      `${visible.length} product${visible.length !== 1 ? 's' : ''}`;
+
+    if (!visible.length) {
+      grid.innerHTML = '<p class="state-msg">No products found.</p>';
+      return;
+    }
+
+    grid.innerHTML = visible.map((p, i) => `
+      <div class="card" style="animation-delay:${i * 0.05 + 0.05}s" data-id="${p.id}">
+        <div class="card-image-wrap">
+          <img src="${p.img}" alt="${p.name}" loading="lazy"/>
+          ${p.badge ? `<span class="badge badge-${p.badge.toLowerCase()}">${p.badge}</span>` : ''}
+          <button class="wishlist-btn ${liked.has(p.id) ? 'liked' : ''}" data-id="${p.id}" title="Save">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="card-category">${p.category}</div>
+          <div class="card-name">${p.name}</div>
+          <div class="card-price-row">
+            <span class="price">$${p.sale ?? p.price}</span>
+            ${p.sale ? `<span class="price-original">$${p.price}</span>` : ''}
+          </div>
+          <button class="add-btn" ${p.badge === 'Sold' ? 'disabled' : ''}>
+            ${p.badge === 'Sold' ? 'Sold Out' : 'Add to Cart'}
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+    // Wishlist toggle
+    grid.querySelectorAll('.wishlist-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const id = Number(btn.dataset.id);
+        liked.has(id) ? liked.delete(id) : liked.add(id);
+        btn.classList.toggle('liked');
+      });
+    });
+  }
+
+  // ─── Filter buttons ───────────────────────────────────────────────────────
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCards(btn.dataset.filter);
+    });
+  });
+
+  // ─── Fetch & initialise ───────────────────────────────────────────────────
+  (async () => {
+    try {
+      const res = await fetch(SHEET_CSV_URL);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      const rows = parseCSV(text);
+      products = csvToProducts(rows);
+      if (!products.length) throw new Error('No data rows found in sheet.');
+      renderCards('all');
+    } catch (err) {
+      document.getElementById('count').textContent = 'Error loading products';
+      document.getElementById('grid').innerHTML =
+        `<p class="state-msg">Could not load products.<br>${err.message}</p>`;
+      console.error('Sheet fetch error:', err);
+    }
+  })();
+</script>
+</body>
+</html>
